@@ -1,0 +1,206 @@
+@model RecipeApp.Models.Recipe
+
+@{
+    ViewData["Title"] = "Edit Recipe";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h3 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>@ViewData["Title"]
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        <input type="hidden" asp-for="RecipeId" />
+                        
+                        <!-- Recipe Name -->
+                        <div class="mb-3">
+                            <label asp-for="Name" class="form-label fw-bold">
+                                <i class="fas fa-utensils me-1"></i>Recipe Name
+                            </label>
+                            <input asp-for="Name" class="form-control form-control-lg" />
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label asp-for="Description" class="form-label fw-bold">
+                                <i class="fas fa-edit me-1"></i>Description
+                            </label>
+                            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <!-- Image URL -->
+                        <div class="mb-4">
+                            <label asp-for="ImageUrl" class="form-label fw-bold">
+                                <i class="fas fa-image me-1"></i>Recipe Image URL
+                            </label>
+                            <input asp-for="ImageUrl" class="form-control form-control-lg" placeholder="https://example.com/image.jpg" id="imageUrl" />
+                            <span asp-validation-for="ImageUrl" class="text-danger"></span>
+                            <div class="form-text">Paste a URL to an image of your recipe (optional)</div>
+                            
+                            <!-- Image Preview -->
+                            <div id="imagePreview" class="mt-3" style="display: none;">
+                                <div class="card" style="max-width: 300px;">
+                                    <img id="previewImg" class="card-img-top" style="height: 200px; object-fit: cover;" />
+                                    <div class="card-body py-2">
+                                        <small class="text-muted">Image Preview</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ingredients Section -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-list me-1"></i>Ingredients
+                            </label>
+                            <div id="ingredients-container">
+                                @if (Model.Ingredients != null && Model.Ingredients.Any())
+                                {
+                                    @for (int i = 0; i < Model.Ingredients.Count; i++)
+                                    {
+                                        <div class="ingredient-item border p-3 mb-3 rounded bg-light">
+                                            <input type="hidden" name="Ingredients[@i].IngredientId" value="@Model.Ingredients.ElementAt(i).IngredientId" />
+                                            <input type="hidden" name="Ingredients[@i].RecipeId" value="@Model.RecipeId" />
+                                            <div class="row">
+                                                <div class="col-md-4">
+                                                    <label class="form-label">Ingredient Name</label>
+                                                    <input type="text" class="form-control" name="Ingredients[@i].Name" value="@Model.Ingredients.ElementAt(i).Name" required />
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label class="form-label">Quantity</label>
+                                                    <input type="number" class="form-control" name="Ingredients[@i].Quantity" value="@Model.Ingredients.ElementAt(i).Quantity" step="0.01" min="0.01" required />
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label class="form-label">Unit</label>
+                                                    <select class="form-control" name="Ingredients[@i].Unit" required>
+                                                        <option value="">Select unit</option>
+                                                        @{
+                                                            var currentUnit = Model.Ingredients.ElementAt(i).Unit;
+                                                        }
+                                                        <option value="cup" selected="@(currentUnit == "cup")">Cup</option>
+                                                        <option value="cups" selected="@(currentUnit == "cups")">Cups</option>
+                                                        <option value="tbsp" selected="@(currentUnit == "tbsp")">Tablespoon</option>
+                                                        <option value="tsp" selected="@(currentUnit == "tsp")">Teaspoon</option>
+                                                        <option value="oz" selected="@(currentUnit == "oz")">Ounce</option>
+                                                        <option value="lb" selected="@(currentUnit == "lb")">Pound</option>
+                                                        <option value="g" selected="@(currentUnit == "g")">Gram</option>
+                                                        <option value="kg" selected="@(currentUnit == "kg")">Kilogram</option>
+                                                        <option value="ml" selected="@(currentUnit == "ml")">Milliliter</option>
+                                                        <option value="l" selected="@(currentUnit == "l")">Liter</option>
+                                                        <option value="piece" selected="@(currentUnit == "piece")">Piece</option>
+                                                        <option value="pieces" selected="@(currentUnit == "pieces")">Pieces</option>
+                                                        <option value="pinch" selected="@(currentUnit == "pinch")">Pinch</option>
+                                                        <option value="dash" selected="@(currentUnit == "dash")">Dash</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-2 d-flex align-items-end">
+                                                    <button type="button" class="btn btn-danger btn-sm remove-ingredient">
+                                                        <i class="fas fa-trash"></i> Remove
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <div class="ingredient-item border p-3 mb-3 rounded bg-light">
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <label class="form-label">Ingredient Name</label>
+                                                <input type="text" class="form-control" name="Ingredients[0].Name" placeholder="e.g., Flour" required />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label">Quantity</label>
+                                                <input type="number" class="form-control" name="Ingredients[0].Quantity" placeholder="1" step="0.01" min="0.01" required />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label">Unit</label>
+                                                <select class="form-control" name="Ingredients[0].Unit" required>
+                                                    <option value="">Select unit</option>
+                                                    <option value="cup">Cup</option>
+                                                    <option value="cups">Cups</option>
+                                                    <option value="tbsp">Tablespoon</option>
+                                                    <option value="tsp">Teaspoon</option>
+                                                    <option value="oz">Ounce</option>
+                                                    <option value="lb">Pound</option>
+                                                    <option value="g">Gram</option>
+                                                    <option value="kg">Kilogram</option>
+                                                    <option value="ml">Milliliter</option>
+                                                    <option value="l">Liter</option>
+                                                    <option value="piece">Piece</option>
+                                                    <option value="pieces">Pieces</option>
+                                                    <option value="pinch">Pinch</option>
+                                                    <option value="dash">Dash</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-2 d-flex align-items-end">
+                                                <button type="button" class="btn btn-outline-danger btn-sm remove-ingredient" disabled>
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                            <button type="button" class="btn btn-success btn-sm" id="add-ingredient">
+                                <i class="fas fa-plus me-1"></i>Add Another Ingredient
+                            </button>
+                            <span asp-validation-for="Ingredients" class="text-danger d-block mt-2"></span>
+                        </div>
+
+                        <!-- Submit Section -->
+                        <div class="text-center mt-5">
+                            <button type="submit" class="btn btn-warning btn-lg px-5 py-3 me-3">
+                                <i class="fas fa-save me-2"></i>Update Recipe
+                            </button>
+                            <a href="@Url.Action("Details", "Recipe", new { id = Model.RecipeId })" class="btn btn-outline-secondary btn-lg px-4 py-3">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/recipe.js" asp-append-version="true"></script>
+    <script>
+        $(document).ready(function() {
+            // Image preview functionality
+            $('#imageUrl').on('input', function() {
+                const url = $(this).val().trim();
+                const previewDiv = $('#imagePreview');
+                const previewImg = $('#previewImg');
+                
+                if (url && (url.match(/\.(jpeg|jpg|gif|png|bmp)$/i) || url.includes('http'))) {
+                    previewImg.attr('src', url);
+                    previewDiv.show();
+                    
+                    // Handle image load error
+                    previewImg.on('error', function() {
+                        previewDiv.hide();
+                        console.log('Failed to load image:', url);
+                    });
+                } else {
+                    previewDiv.hide();
+                }
+            });
+            
+            // Trigger preview if there's already a value
+            if ($('#imageUrl').val()) {
+                $('#imageUrl').trigger('input');
+            }
+        });
+    </script>
+}

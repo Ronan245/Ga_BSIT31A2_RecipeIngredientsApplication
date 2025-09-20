@@ -1,0 +1,57 @@
+@model RecipeApp.Models.Recipe
+
+@{
+    ViewData["Title"] = "Delete Recipe";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>@ViewData["Title"]
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-danger" role="alert">
+                        <h5 class="alert-heading">
+                            <i class="fas fa-trash me-2"></i>Confirm Deletion
+                        </h5>
+                        <p class="mb-3">Are you sure you want to permanently delete this recipe? This action cannot be undone.</p>
+                        <hr>
+                        <div class="recipe-info bg-light p-3 rounded">
+                            <h5 class="text-danger">
+                                <i class="fas fa-utensils me-2"></i>@Model.Name
+                            </h5>
+                            @if (!string.IsNullOrEmpty(Model.Description))
+                            {
+                                <p class="text-muted mb-2">@Model.Description</p>
+                            }
+                            @if (Model.Ingredients != null && Model.Ingredients.Any())
+                            {
+                                <small class="text-muted">
+                                    <i class="fas fa-list-ul me-1"></i>
+                                    Contains @Model.Ingredients.Count() ingredient(s)
+                                </small>
+                            }
+                        </div>
+                    </div>
+
+                    <form method="post">
+                        <input type="hidden" name="id" value="@Model.RecipeId" />
+                        
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-danger btn-lg px-5 py-3 me-3">
+                                <i class="fas fa-trash me-2"></i>Delete Recipe
+                            </button>
+                            <a href="@Url.Action("Details", "Recipe", new { id = Model.RecipeId })" class="btn btn-outline-secondary btn-lg px-4 py-3">
+                                Keep Recipe
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
